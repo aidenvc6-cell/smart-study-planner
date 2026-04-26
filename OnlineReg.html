@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drawing & Annotation Tool — SSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f0eff4;
+      color: #1a1a2e;
+      padding: 32px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    .tool-panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    select {
+      padding: 8px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      background: #fff;
+      color: #1a1a2e;
+      cursor: pointer;
+      outline: none;
+      transition: border 0.18s;
+    }
+
+    select:focus { border-color: #7c6fff; }
+
+    input[type="color"] {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    input[type="range"] {
+      width: 90px;
+      accent-color: #7c6fff;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary { background: #7c6fff; color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid #e5e7eb; color: #1a1a2e; }
+    .btn-outline:hover { border-color: #7c6fff; color: #7c6fff; }
+    .btn-danger { background: transparent; border: 1.5px solid #fca5a5; color: #ef4444; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .canvas-wrap {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      display: inline-block;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      margin-bottom: 20px;
+    }
+
+    #canvasLayer {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .comments-section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      max-width: 560px;
+    }
+
+    .comments-section h3 {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      transition: border 0.18s;
+      color: #1a1a2e;
+    }
+
+    textarea:focus { border-color: #7c6fff; }
+
+    #lineWidthLabel {
+      font-size: 12px;
+      color: #6b7280;
+      min-width: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>✏️ Drawing & Annotation Tool</h1>
+<p class="subtitle">Sketch ideas, annotate notes, and save your work.</p>
+
+<!-- Toolbar -->
+<div class="tool-panel">
+  <div class="tool-group">
+    <span class="tool-label">Color</span>
+    <input type="color" id="color" value="#7c6fff">
+  </div>
+
+  <div class="tool-group">
+    <span class="tool-label">Shape</span>
+    <select id="shape">
+      <option value="free">✏️ Freehand</option>
+      <option value="line">📏 Line</option>
+      <option value="rect">⬜ Rectangle</option>
+      <option value="circle">⭕ Circle</option>
+    </select>
+  </div>
+
+  <div class="tool-group">
+    <span class="tool-label">Size</span>
+    <input type="range" id="lineWidth" min="1" max="20" value="3" oninput="document.getElementById('lineWidthLabel').textContent = this.value + 'px'">
+    <span id="lineWidthLabel">3px</span>
+  </div>
+
+  <div class="tool-group" style="margin-left:auto;gap:8px;">
+    <button class="btn btn-outline" onclick="undoLast()">↩ Undo</button>
+    <button class="btn btn-danger" onclick="clearCanvas()">🗑 Clear</button>
+    <button class="btn btn-primary" onclick="saveCanvas()">💾 Save PNG</button>
+  </div>
+</div>
+
+<!-- Canvas -->
+<div class="canvas-wrap">
+  <canvas id="canvasLayer" width="560" height="360"></canvas>
+</div>
+
+<!-- Comments -->
+<div class="comments-section">
+  <h3>💬 Annotations / Notes</h3>
+  <textarea id="comments" rows="4" placeholder="Add notes or annotations about this drawing…"></textarea>
+</div>
+
+<script>
+  const canvas = document.getElementById("canvasLayer");
+  const ctx = canvas.getContext("2d");
+  let drawing = false;
+  let startX, startY;
+  let snapshots = []; // for undo
+
+  // Save initial blank state
+  snapshots.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mouseup", stopDraw);
+  canvas.addEventListener("mouseleave", stopDraw);
+  canvas.addEventListener("mousemove", draw);
+
+  function getColor() { return document.getElementById("color").value; }
+  function getShape() { return document.getElementById("shape").value; }
+  function getWidth() { return parseInt(document.getElementById("lineWidth").value); }
+
+  function startDraw(e) {
+    drawing = true;
+    startX = e.offsetX;
+    startY = e.offsetY;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+
+    // Save snapshot before drawing for undo
+    snapshots.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (snapshots.length > 30) snapshots.shift(); // cap history
+  }
+
+  function stopDraw() {
+    drawing = false;
+    ctx.beginPath();
+  }
+
+  function draw(e) {
+    if (!drawing) return;
+
+    let color = getColor();
+    let shape = getShape();
+    let width = getWidth();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (shape === "free") {
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    }
+
+    if (shape === "line") {
+      // Restore last snapshot and redraw line preview
+      if (snapshots.length > 0) {
+        ctx.putImageData(snapshots[snapshots.length - 1], 0, 0);
+      }
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    }
+
+    if (shape === "rect") {
+      if (snapshots.length > 0) {
+        ctx.putImageData(snapshots[snapshots.length - 1], 0, 0);
+      }
+      ctx.strokeRect(startX, startY, e.offsetX - startX, e.offsetY - startY);
+    }
+
+    if (shape === "circle") {
+      if (snapshots.length > 0) {
+        ctx.putImageData(snapshots[snapshots.length - 1], 0, 0);
+      }
+      let radius = Math.sqrt(
+        Math.pow(e.offsetX - startX, 2) + Math.pow(e.offsetY - startY, 2)
+      );
+      ctx.beginPath();
+      ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+
+  function clearCanvas() {
+    snapshots.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function undoLast() {
+    if (snapshots.length > 0) {
+      ctx.putImageData(snapshots.pop(), 0, 0);
+    }
+  }
+
+  function saveCanvas() {
+    let link = document.createElement("a");
+    link.download = "drawing-" + new Date().toLocaleDateString().replace(/\//g, "-") + ".png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+</script>
+</body>
+</html>

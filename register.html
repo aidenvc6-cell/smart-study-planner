@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Smart Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0f0f14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(124,111,255,0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 340px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: #7c6fff;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    .card h2 {
+      font-family: 'Space Mono', monospace;
+      font-size: 24px;
+      color: #fff;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus { border-color: #7c6fff; }
+    input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: #7c6fff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s, transform 0.12s;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .login-link {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 14px;
+    }
+
+    .login-link a {
+      color: #7c6fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-link a:hover { text-decoration: underline; }
+
+    #msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    #msg.error { color: #ff6b6b; }
+    #msg.success { color: #22c55e; }
+
+    .password-hint {
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">Smart Study Planner</div>
+  <h2>Create account</h2>
+
+  <label for="regName">Full Name</label>
+  <input type="text" id="regName" placeholder="Your full name" autocomplete="name">
+
+  <label for="regEmail">Email</label>
+  <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+
+  <label for="regPass">Password</label>
+  <input type="password" id="regPass" placeholder="Min. 6 characters" autocomplete="new-password">
+  <p class="password-hint">Use at least 6 characters.</p>
+
+  <button class="btn-primary" onclick="register()">Register</button>
+
+  <div class="login-link">Already have an account? <a href="login.html">Log in</a></div>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") register();
+  });
+
+  function register() {
+    let name = document.getElementById("regName").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let pass = document.getElementById("regPass").value;
+    let msg = document.getElementById("msg");
+
+    if (!name || !email || !pass) {
+      msg.textContent = "All fields are required.";
+      msg.className = "error";
+      return;
+    }
+
+    if (pass.length < 6) {
+      msg.textContent = "Password must be at least 6 characters.";
+      msg.className = "error";
+      return;
+    }
+
+    let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      msg.textContent = "Please enter a valid email address.";
+      msg.className = "error";
+      return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (users.find(u => u.email === email)) {
+      msg.textContent = "An account with this email already exists.";
+      msg.className = "error";
+      return;
+    }
+
+    users.push({ name, email, password: pass });
+    localStorage.setItem("users", JSON.stringify(users));
+
+    msg.textContent = "Account created! Redirecting to login…";
+    msg.className = "success";
+
+    setTimeout(() => { window.location.href = "login.html"; }, 1200);
+  }
+</script>
+</body>
+</html>

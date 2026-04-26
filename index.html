@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <h2 id="welcomeMsg">📚 SSP</h2>
+      <div class="sidebar-nav">
+        <button onclick="showSection('tasks')" class="active" id="btn-tasks">
+          📋 Tasks
+        </button>
+        <button onclick="showSection('calendar')" id="btn-calendar">
+          📅 Calendar
+        </button>
+        <button onclick="showSection('notes')" id="btn-notes">
+          📝 Notes
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <span id="sidebarUser">—</span><br>
+        Smart Study Planner<br>
+        By Aiden Varughese<br>
+        24BCE2752
+      </div>
+      <button onclick="logout()">⇠ Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Tasks Section -->
+    <div id="tasksSection">
+      <div class="tasks-header">
+        <h1 class="section-title">My Tasks</h1>
+
+        <div class="progress-card">
+          <div class="progress-circle">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="36" stroke="#2a2a3a" stroke-width="8" fill="none"/>
+              <circle id="progressRing" cx="45" cy="45" r="36"
+                stroke="#7c6fff" stroke-width="8"
+                fill="none"
+                stroke-dasharray="226"
+                stroke-dashoffset="226"
+                stroke-linecap="round"
+                style="transition: stroke-dashoffset 0.6s ease;"/>
+            </svg>
+            <div class="progress-text">
+              <span id="pctText">0%</span>
+            </div>
+          </div>
+          <div class="progress-stats">
+            <div class="stat-item"><strong id="doneCount">0</strong>Done</div>
+            <div class="stat-item"><strong id="leftCount">0</strong>Left</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Task -->
+      <div class="task-form">
+        <input type="text" id="taskInput" placeholder="What do you need to do?">
+        <input type="date" id="deadline">
+	<select id="priority">
+		<option value="Low">Low</option>
+		<option value="Medium">Medium</option>
+		<option value="High">High</option>
+	</select>
+        <button class="btn" onclick="addTask()">+ Add Task</button>
+      </div>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍  Search tasks..." onkeyup="searchTasks()">
+      </div>
+
+      <!-- Task List -->
+      <ul id="taskList"></ul>
+
+      <!-- Analytics -->
+      <div class="analytics-section">
+        <p class="analytics-title">Task Deadline Breakdown</p>
+        <canvas id="chartCanvas" width="500" height="180"></canvas>
+      </div>
+    </div>
+    <div class="timer-section">
+  <p class="analytics-title">Study Timer</p>
+
+  <!-- DISPLAY -->
+  <div id="timer" style="font-size:24px; font-weight:bold;">25:00</div>
+
+  <!-- ⭐ ADD INPUTS -->
+  <div style="margin:10px 0;">
+    <input type="number" id="minutesInput" placeholder="Minutes" min="1" style="width:90px;">
+    <input type="number" id="secondsInput" placeholder="Seconds" min="0" max="59" style="width:90px;">
+    <button class="btn btn-sm" onclick="setCustomTime()">Set</button>
+  </div>
+
+  <!-- BUTTONS -->
+  <button class="btn" onclick="startTimer()">Start</button>
+
+<button class="btn btn-sm" onclick="pauseTimer()" id="pauseBtn">Pause</button>
+
+<button class="btn btn-danger" onclick="resetTimer()">Reset</button>
+</div>
+
+    <!-- Calendar Section -->
+    <div id="calendarSection" style="display:none;">
+      <h1 class="section-title">Calendar</h1>
+      <div class="calendar-header">
+        <button onclick="changeMonth(-1)">◀</button>
+        <h2 id="monthYear"></h2>
+        <button onclick="changeMonth(1)">▶</button>
+      </div>
+      <div id="calDayLabels" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:560px;margin-bottom:4px;">
+        <div class="day-label">Sun</div>
+        <div class="day-label">Mon</div>
+        <div class="day-label">Tue</div>
+        <div class="day-label">Wed</div>
+        <div class="day-label">Thu</div>
+        <div class="day-label">Fri</div>
+        <div class="day-label">Sat</div>
+      </div>
+      <div id="calendar"></div>
+    </div>
+
+    <!-- Notes Section -->
+    <div id="notesSection" style="display:none;">
+      <h1 class="section-title">My Notes</h1>
+
+      <div class="notes-toolbar">
+        <div class="upload-btn-wrap">
+          <button class="btn">📎 Upload File</button>
+          <input type="file" id="noteUpload" accept=".pdf,image/*" onchange="uploadNote()">
+        </div>
+      </div>
+
+      <div class="draw-section">
+        <h3>✏️ Sketch Pad</h3>
+        <div style="display:flex;gap:10px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:13px;color:#6b7280;">Color:</label>
+          <input type="color" id="penColor" value="#7c6fff" style="width:34px;height:34px;border:none;cursor:pointer;border-radius:6px;padding:0;">
+          <label style="font-size:13px;color:#6b7280;">Size:</label>
+          <input type="range" id="penSize" min="1" max="20" value="3" style="width:80px;">
+          <button class="btn btn-sm" onclick="clearCanvas()">Clear</button>
+          <button class="btn btn-sm" onclick="saveDrawing()">Save Drawing</button>
+        </div>
+        <canvas id="drawCanvas" width="460" height="280"></canvas>
+      </div>
+
+      <ul id="notesList"></ul>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
